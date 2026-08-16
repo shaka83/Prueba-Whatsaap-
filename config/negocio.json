@@ -1,0 +1,80 @@
+{
+  "nombre": "Barbería Don Ramón",
+  "rubro": "barbería",
+  "zonaHoraria": "America/Santiago",
+  "moneda": "CLP",
+  "direccion": "Av. Providencia 1234, local 5, Santiago",
+  "telefonoContacto": "+56 9 8765 4321",
+  "sitioWeb": "https://ejemplo.cl",
+
+  "intervaloMinutos": 30,
+  "anticipacionMinimaHoras": 2,
+  "diasMaximosAdelanto": 45,
+
+  "horario": {
+    "lunes": [["10:00", "14:00"], ["15:00", "19:00"]],
+    "martes": [["10:00", "14:00"], ["15:00", "19:00"]],
+    "miercoles": [["10:00", "14:00"], ["15:00", "19:00"]],
+    "jueves": [["10:00", "14:00"], ["15:00", "20:00"]],
+    "viernes": [["10:00", "14:00"], ["15:00", "20:00"]],
+    "sabado": [["10:00", "15:00"]],
+    "domingo": []
+  },
+
+  "feriados": ["2026-09-18", "2026-09-19", "2026-12-25"],
+
+  "servicios": [
+    {
+      "id": "corte",
+      "nombre": "Corte de pelo",
+      "duracionMinutos": 30,
+      "precio": 12000,
+      "descripcion": "Corte clásico o moderno, incluye lavado."
+    },
+    {
+      "id": "barba",
+      "nombre": "Arreglo de barba",
+      "duracionMinutos": 30,
+      "precio": 8000,
+      "descripcion": "Perfilado y afeitado con toalla caliente."
+    },
+    {
+      "id": "corte_barba",
+      "nombre": "Corte + barba",
+      "duracionMinutos": 60,
+      "precio": 18000,
+      "descripcion": "El combo completo."
+    },
+    {
+      "id": "color",
+      "nombre": "Coloración",
+      "duracionMinutos": 90,
+      "precio": 30000,
+      "descripcion": "Tintura completa. Requiere prueba de alergia previa."
+    }
+  ],
+
+  "profesionales": [
+    { "id": "ramon", "nombre": "Ramón", "servicios": ["corte", "barba", "corte_barba", "color"] },
+    { "id": "sofia", "nombre": "Sofía", "servicios": ["corte", "color"] }
+  ],
+
+  "politicaCancelacion": "Puedes cancelar o reprogramar sin costo hasta 3 horas antes de la hora agendada. Después de eso te pedimos avisar por teléfono.",
+
+  "faq": [
+    {
+      "pregunta": "¿Aceptan tarjeta?",
+      "respuesta": "Sí, aceptamos efectivo, débito y crédito. También transferencia."
+    },
+    {
+      "pregunta": "¿Hay estacionamiento?",
+      "respuesta": "Hay estacionamiento de pago en el mismo edificio y la calle Providencia tiene parquímetros."
+    },
+    {
+      "pregunta": "¿Atienden sin reserva?",
+      "respuesta": "Solo si hay un hueco libre en el momento. Recomendamos siempre agendar."
+    }
+  ],
+
+  "notasParaElAgente": "Si alguien pregunta por coloración, recuérdale que necesita venir 48 horas antes para la prueba de alergia si es su primera vez."
+}

@@ -1,0 +1,21 @@
+{
+  "name": "agente-whatsapp-citas",
+  "version": "1.0.0",
+  "description": "Agente de WhatsApp para agendar citas y responder consultas de un negocio de servicios.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "simular": "node scripts/simular.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "better-sqlite3": "^11.10.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "luxon": "^3.5.0"
+  }
+}
