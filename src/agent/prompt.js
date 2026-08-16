@@ -18,28 +18,87 @@ function formatearPrecio(valor) {
     .format(valor);
 }
 
+function formatearHorarioDias(horario) {
+  return DIAS_ORDEN.map((dia) => {
+    const bloques = horario?.[dia] ?? [];
+    const texto = bloques.length === 0 ? "cerrado" : bloques.map(([a, c]) => `${a}–${c}`).join(" y ");
+    return `- ${ETIQUETA_DIA[dia]}: ${texto}`;
+  }).join("\n");
+}
+
 function bloqueServicios() {
   return negocio.servicios
     .map((s) => {
-      const quienes = negocio.profesionales
-        .filter((p) => (p.servicios ?? []).includes(s.id))
-        .map((p) => p.nombre);
+      const profesionales = negocio.profesionales.filter((p) => (p.servicios ?? []).includes(s.id));
       const partes = [
         `- ${s.nombre} (id: ${s.id}) — ${s.duracionMinutos} min — ${formatearPrecio(s.precio)}`,
         s.descripcion ? `  ${s.descripcion}` : null,
-        quienes.length > 0 ? `  Lo atienden: ${quienes.join(", ")}` : "  Sin profesional asignado.",
       ];
+
+      if (profesionales.length === 0) {
+        partes.push("  Sin profesional asignado.");
+      } else {
+        for (const p of profesionales) {
+          // Si el profesional tiene su propio horario (atiende días/horas
+          // distintos al general), se lo decimos aquí mismo para que el
+          // agente no lo confunda con el horario general del negocio.
+          const propio = p.horario ? ` — atiende: ${resumenHorario(p.horario)}` : "";
+          partes.push(`  Lo atiende ${p.nombre}${propio}`);
+        }
+      }
+
       return partes.filter(Boolean).join("\n");
     })
     .join("\n");
 }
 
+/** "lunes y miércoles desde las 17:30, jueves desde las 18:00" — versión corta para intercalar en una línea. */
+function resumenHorario(horario) {
+  const partes = DIAS_ORDEN.filter((dia) => (horario[dia] ?? []).length > 0).map((dia) => {
+    const bloques = horario[dia].map(([a, c]) => `${a}–${c}`).join(" y ");
+    return `${ETIQUETA_DIA[dia].toLowerCase()} ${bloques}`;
+  });
+  return partes.length > 0 ? partes.join(", ") : "sin horario definido";
+}
+
 function bloqueHorario() {
-  return DIAS_ORDEN.map((dia) => {
-    const bloques = negocio.horario?.[dia] ?? [];
-    const texto = bloques.length === 0 ? "cerrado" : bloques.map(([a, c]) => `${a}–${c}`).join(" y ");
-    return `- ${ETIQUETA_DIA[dia]}: ${texto}`;
-  }).join("\n");
+  const hayHorarioGeneral = DIAS_ORDEN.some((dia) => (negocio.horario?.[dia] ?? []).length > 0);
+  const conHorarioPropio = negocio.profesionales.filter((p) => p.horario);
+
+  const partes = [];
+
+  if (hayHorarioGeneral) {
+    partes.push(formatearHorarioDias(negocio.horario));
+  }
+
+  if (conHorarioPropio.length > 0) {
+    if (hayHorarioGeneral) partes.push("\nAdemás, cada profesional tiene su propio horario de atención:");
+    else partes.push("El horario depende de cada profesional:");
+    for (const p of conHorarioPropio) {
+      partes.push(`\n${p.nombre}:\n${formatearHorarioDias(p.horario)}`);
+    }
+  }
+
+  if (partes.length === 0) partes.push("Horario no definido — revisa config/negocio.json.");
+
+  return partes.join("\n");
+}
+
+function bloqueServiciosExternos() {
+  if (!negocio.serviciosExternos?.length) return "";
+  const items = negocio.serviciosExternos
+    .map((s) => `- ${s.nombre}: ${s.descripcion ?? "coordinación directa"} — teléfono ${s.telefono}.`)
+    .join("\n");
+  return (
+    `\n## Servicios que no se agendan por aquí\n` +
+    `Estos no están en tus herramientas de agenda. Si el cliente pregunta por alguno, no intentes buscar disponibilidad ni reservar: dale directamente el teléfono para que coordine.\n${items}\n`
+  );
+}
+
+/** Reglas extra propias de este negocio (ej. "no des consejos médicos"), definidas en negocio.json. */
+function bloqueLimitesAdicionales() {
+  if (!negocio.limitesAdicionales?.length) return "";
+  return "\n" + negocio.limitesAdicionales.map((l) => `- ${l}`).join("\n");
 }
 
 function bloqueFaq() {
@@ -73,7 +132,7 @@ export function promptEstable() {
 - No prometas descuentos, excepciones de horario ni servicios que no estén en la lista de abajo.
 - No pidas ni guardes datos de pago, RUT, direcciones ni información médica. Si el cliente los envía igual, no los repitas.
 - Si alguien se queja, reclama, pide hablar con una persona, o te pide algo que no puedes resolver con tus herramientas, usa \`derivar_a_humano\` y dile que un compañero le escribe pronto. No improvises una solución.
-- Si el mensaje no tiene nada que ver con el negocio, redirige con amabilidad en una frase.
+- Si el mensaje no tiene nada que ver con el negocio, redirige con amabilidad en una frase.${bloqueLimitesAdicionales()}
 
 ## Servicios
 ${bloqueServicios()}
@@ -88,7 +147,7 @@ ${(negocio.feriados ?? []).length > 0 ? `\nDías cerrados por feriado: ${negocio
 
 ## Cancelaciones
 ${negocio.politicaCancelacion ?? "Pide al cliente que avise con la mayor anticipación posible."}
-${bloqueFaq()}${negocio.notasParaElAgente ? `\n## Notas del dueño\n${negocio.notasParaElAgente}\n` : ""}`;
+${bloqueServiciosExternos()}${bloqueFaq()}${negocio.notasParaElAgente ? `\n## Notas del dueño\n${negocio.notasParaElAgente}\n` : ""}`;
 }
 
 /**

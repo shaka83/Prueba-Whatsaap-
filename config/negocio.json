@@ -1,80 +1,77 @@
 {
-  "nombre": "Barbería Don Ramón",
-  "rubro": "barbería",
+  "nombre": "Mente y Cuerpo Activo",
+  "rubro": "centro médico integral (medicina, psicología, kinesiología y entrenamiento físico)",
   "zonaHoraria": "America/Santiago",
   "moneda": "CLP",
-  "direccion": "Av. Providencia 1234, local 5, Santiago",
-  "telefonoContacto": "+56 9 8765 4321",
-  "sitioWeb": "https://ejemplo.cl",
 
-  "intervaloMinutos": 30,
+  "intervaloMinutos": 15,
   "anticipacionMinimaHoras": 2,
   "diasMaximosAdelanto": 45,
 
-  "horario": {
-    "lunes": [["10:00", "14:00"], ["15:00", "19:00"]],
-    "martes": [["10:00", "14:00"], ["15:00", "19:00"]],
-    "miercoles": [["10:00", "14:00"], ["15:00", "19:00"]],
-    "jueves": [["10:00", "14:00"], ["15:00", "20:00"]],
-    "viernes": [["10:00", "14:00"], ["15:00", "20:00"]],
-    "sabado": [["10:00", "15:00"]],
-    "domingo": []
-  },
+  "horario": {},
 
-  "feriados": ["2026-09-18", "2026-09-19", "2026-12-25"],
+  "feriados": [],
 
   "servicios": [
     {
-      "id": "corte",
-      "nombre": "Corte de pelo",
-      "duracionMinutos": 30,
-      "precio": 12000,
-      "descripcion": "Corte clásico o moderno, incluye lavado."
+      "id": "medicina",
+      "nombre": "Consulta médica",
+      "duracionMinutos": 15,
+      "descripcion": "Consulta médica general. Las horas se asignan por orden de agenda."
     },
     {
-      "id": "barba",
-      "nombre": "Arreglo de barba",
-      "duracionMinutos": 30,
-      "precio": 8000,
-      "descripcion": "Perfilado y afeitado con toalla caliente."
-    },
-    {
-      "id": "corte_barba",
-      "nombre": "Corte + barba",
-      "duracionMinutos": 60,
-      "precio": 18000,
-      "descripcion": "El combo completo."
-    },
-    {
-      "id": "color",
-      "nombre": "Coloración",
-      "duracionMinutos": 90,
-      "precio": 30000,
-      "descripcion": "Tintura completa. Requiere prueba de alergia previa."
+      "id": "psicologia",
+      "nombre": "Sesión de psicología",
+      "duracionMinutos": 45,
+      "descripcion": "Sesión con Débora Ulloa. Se agenda por orden de disponibilidad."
     }
   ],
 
   "profesionales": [
-    { "id": "ramon", "nombre": "Ramón", "servicios": ["corte", "barba", "corte_barba", "color"] },
-    { "id": "sofia", "nombre": "Sofía", "servicios": ["corte", "color"] }
-  ],
-
-  "politicaCancelacion": "Puedes cancelar o reprogramar sin costo hasta 3 horas antes de la hora agendada. Después de eso te pedimos avisar por teléfono.",
-
-  "faq": [
     {
-      "pregunta": "¿Aceptan tarjeta?",
-      "respuesta": "Sí, aceptamos efectivo, débito y crédito. También transferencia."
+      "id": "venegas",
+      "nombre": "Dr. Rodolfo Venegas",
+      "servicios": ["medicina"],
+      "horario": {
+        "lunes": [["17:30", "20:30"]],
+        "miercoles": [["17:30", "20:30"]]
+      }
     },
     {
-      "pregunta": "¿Hay estacionamiento?",
-      "respuesta": "Hay estacionamiento de pago en el mismo edificio y la calle Providencia tiene parquímetros."
+      "id": "gutierrez",
+      "nombre": "Dr. Tomás Gutiérrez",
+      "servicios": ["medicina"],
+      "horario": {
+        "jueves": [["17:30", "20:30"]]
+      }
     },
     {
-      "pregunta": "¿Atienden sin reserva?",
-      "respuesta": "Solo si hay un hueco libre en el momento. Recomendamos siempre agendar."
+      "id": "debora",
+      "nombre": "Débora Ulloa",
+      "servicios": ["psicologia"],
+      "horario": {
+        "martes": [["18:15", "20:30"]],
+        "viernes": [["17:15", "19:30"]]
+      }
     }
   ],
 
-  "notasParaElAgente": "Si alguien pregunta por coloración, recuérdale que necesita venir 48 horas antes para la prueba de alergia si es su primera vez."
+  "serviciosExternos": [
+    {
+      "nombre": "Kinesiología y entrenamiento físico",
+      "descripcion": "Con Cristóbal Saavedra. Se coordina y agenda directamente por teléfono, no por este chat",
+      "telefono": "+56 9 8194 3714"
+    }
+  ],
+
+  "politicaCancelacion": "Pide al cliente que avise con la mayor anticipación posible si no podrá asistir, para liberar el horario a otro paciente.",
+
+  "faq": [],
+
+  "limitesAdicionales": [
+    "No das diagnósticos, consejos clínicos, resultados de exámenes ni recomendaciones de tratamiento: eres un asistente de agendamiento, no un profesional de salud. Cualquier duda clínica se resuelve con el profesional en la hora agendada.",
+    "Si alguien describe una urgencia médica o psicológica, no intentes resolverla ni la agendes como una consulta normal: dile que llame al SAMU (131) o vaya al servicio de urgencia más cercano, y usa derivar_a_humano."
+  ],
+
+  "notasParaElAgente": "Los horarios pueden variar según el día y la disponibilidad de cada profesional, así que confía siempre en lo que devuelva buscar_disponibilidad, no en lo que digas de memoria. Si preguntan por kinesiología o entrenamiento físico, no intentes agendarlo: da el teléfono de Cristóbal Saavedra directamente."
 }

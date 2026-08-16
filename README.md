@@ -45,18 +45,22 @@ Todo lo que el bot sabe del negocio está en **`config/negocio.json`**. Ábrelo 
 cámbialo por tus datos: nombre, dirección, horario, servicios con su duración y
 precio, y quién atiende cada servicio.
 
-El archivo que viene de ejemplo es una barbería. Los campos importantes:
+Hay dos ejemplos en el historial del repo para inspirarte: una barbería (un
+horario para todo el local) y un centro de salud (cada profesional con su
+propio horario). Los campos importantes:
 
 | Campo | Qué es |
 |---|---|
 | `zonaHoraria` | Identificador IANA, ej. `America/Santiago`, `Europe/Madrid`, `America/Mexico_City`. **Ojo con esto**: de aquí salen todas las horas. |
-| `horario` | Bloques de atención por día. `[["10:00","14:00"],["15:00","19:00"]]` significa que cierras a mediodía. Un día sin bloques (`[]`) es día cerrado. |
-| `servicios` | Cada uno con `duracionMinutos` — de ahí sale cuánto ocupa en la agenda. |
-| `profesionales` | Quién atiende. Si trabajas solo, deja uno. Cada uno lista los servicios que hace, y el bot solo ofrece huecos con alguien capaz de atenderlos. |
-| `intervaloMinutos` | Cada cuánto empieza una cita: 30 significa horas en punto y y media. |
+| `horario` | Bloques de atención por día, válidos para todos los profesionales salvo que alguno tenga el suyo propio (ver abajo). `[["10:00","14:00"],["15:00","19:00"]]` significa que cierras a mediodía. Un día sin bloques (`[]`) es día cerrado. Si cada profesional atiende en días u horas distintas, deja esto en `{}` y usa `profesionales[].horario`. |
+| `servicios` | Cada uno con `duracionMinutos` — de ahí sale cuánto ocupa en la agenda. `precio` es opcional; si lo omites, el bot dice "consultar". |
+| `profesionales` | Quién atiende. Si trabajas solo, deja uno. Cada uno lista los servicios que hace, y el bot solo ofrece huecos con alguien capaz de atenderlos. Si un profesional atiende días u horas distintos al resto, agrégale su propio `horario` con el mismo formato que el de arriba — el bot lo usa en vez del general solo para esa persona. |
+| `serviciosExternos` | Servicios que el bot **no agenda**: solo entrega un teléfono para que el cliente coordine directamente (ej. un especialista que agenda por su cuenta). Cada uno lleva `nombre`, `telefono` y opcionalmente `descripcion`. |
+| `intervaloMinutos` | Cada cuánto empieza una cita: 30 significa horas en punto y y media; 15 para agendas más finas. |
 | `anticipacionMinimaHoras` | Con cuánta anticipación mínima se puede reservar. |
 | `feriados` | Fechas `YYYY-MM-DD` en las que no abres. |
 | `faq` | Preguntas frecuentes con su respuesta. El bot las usa tal cual. |
+| `limitesAdicionales` | Reglas extra de qué NO debe hacer el bot, propias de tu rubro. Por ejemplo, en un centro de salud: "no das diagnósticos ni consejos clínicos". Se suman a los límites generales que ya trae el prompt. |
 | `notasParaElAgente` | Cualquier instrucción suelta ("recuérdales traer el comprobante"). |
 
 Si te equivocas en el formato, el programa te lo dice al arrancar en vez de

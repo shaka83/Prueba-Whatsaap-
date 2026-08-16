@@ -42,12 +42,9 @@ export function esFeriado(negocio, fecha) {
   return (negocio.feriados ?? []).includes(fecha.toISODate());
 }
 
-/** Bloques de trabajo de un día concreto, como intervalos de Luxon. */
-export function bloquesDeTrabajo(negocio, fecha) {
-  if (esFeriado(negocio, fecha)) return [];
-
+function construirBloques(horario, fecha) {
   const nombreDia = DIAS_SEMANA[fecha.weekday - 1];
-  const bloques = negocio.horario?.[nombreDia] ?? [];
+  const bloques = horario?.[nombreDia] ?? [];
 
   return bloques.map(([apertura, cierre]) => {
     const [ha, ma] = apertura.split(":").map(Number);
@@ -57,6 +54,23 @@ export function bloquesDeTrabajo(negocio, fecha) {
       fecha.set({ hour: hc, minute: mc, second: 0, millisecond: 0 }),
     );
   });
+}
+
+/** Bloques de trabajo de un día concreto, como intervalos de Luxon. */
+export function bloquesDeTrabajo(negocio, fecha) {
+  if (esFeriado(negocio, fecha)) return [];
+  return construirBloques(negocio.horario, fecha);
+}
+
+/**
+ * Bloques de trabajo de un profesional concreto en un día. Si el profesional
+ * tiene su propio `horario` (útil cuando cada uno atiende días y horas
+ * distintas, como en un centro con varios especialistas), se usa ese en vez
+ * del horario general del negocio. Un feriado bloquea a todos por igual.
+ */
+export function bloquesDeTrabajoDe(negocio, profesional, fecha) {
+  if (esFeriado(negocio, fecha)) return [];
+  return construirBloques(profesional?.horario ?? negocio.horario, fecha);
 }
 
 /**
@@ -95,33 +109,36 @@ export function huecosDelDia(negocio, fecha, servicioId, citas, momentoActual, p
     );
   }
 
-  const huecos = [];
+  // Cada profesional puede tener su propia grilla de horario (ver
+  // bloquesDeTrabajoDe), así que se recorre uno por uno y los huecos con el
+  // mismo inicio exacto se agrupan: si dos profesionales coinciden a la misma
+  // hora, el cliente ve un solo horario con ambas opciones.
+  const porInicio = new Map();
 
-  for (const bloque of bloquesDeTrabajo(negocio, dia)) {
-    let inicio = bloque.start;
+  for (const profesional of candidatos) {
+    for (const bloque of bloquesDeTrabajoDe(negocio, profesional, dia)) {
+      let inicio = bloque.start;
 
-    while (inicio.plus(duracion) <= bloque.end) {
-      const propuesto = Interval.fromDateTimes(inicio, inicio.plus(duracion));
+      while (inicio.plus(duracion) <= bloque.end) {
+        const propuesto = Interval.fromDateTimes(inicio, inicio.plus(duracion));
 
-      const dentroDeVentana = inicio >= noAntesDe && inicio <= noDespuesDe;
-      if (dentroDeVentana) {
-        const libres = candidatos.filter(
-          (p) => !ocupados.get(p.id).some((ocupado) => ocupado.overlaps(propuesto)),
-        );
-        if (libres.length > 0) {
-          huecos.push({
-            inicio,
-            fin: propuesto.end,
-            profesionales: libres.map((p) => ({ id: p.id, nombre: p.nombre })),
-          });
+        const dentroDeVentana = inicio >= noAntesDe && inicio <= noDespuesDe;
+        const libre = !ocupados.get(profesional.id).some((ocupado) => ocupado.overlaps(propuesto));
+
+        if (dentroDeVentana && libre) {
+          const clave = inicio.toMillis();
+          if (!porInicio.has(clave)) {
+            porInicio.set(clave, { inicio, fin: propuesto.end, profesionales: [] });
+          }
+          porInicio.get(clave).profesionales.push({ id: profesional.id, nombre: profesional.nombre });
         }
-      }
 
-      inicio = inicio.plus(paso);
+        inicio = inicio.plus(paso);
+      }
     }
   }
 
-  return huecos;
+  return [...porInicio.values()].sort((a, b) => a.inicio.toMillis() - b.inicio.toMillis());
 }
 
 /** Recorre varios días y devuelve como mucho `limite` huecos. */

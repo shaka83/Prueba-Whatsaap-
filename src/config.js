@@ -12,6 +12,21 @@ function error(mensaje) {
   throw new Error(`config/negocio.json: ${mensaje}`);
 }
 
+function validarHorario(horario, etiqueta) {
+  for (const [dia, bloques] of Object.entries(horario ?? {})) {
+    if (!DIAS.includes(dia)) error(`día desconocido en ${etiqueta}: '${dia}' (usa ${DIAS.join(", ")})`);
+    for (const bloque of bloques) {
+      if (!Array.isArray(bloque) || bloque.length !== 2) {
+        error(`${etiqueta} de '${dia}': cada bloque debe ser ["HH:MM", "HH:MM"]`);
+      }
+      for (const hora of bloque) {
+        if (!/^\d{2}:\d{2}$/.test(hora)) error(`${etiqueta} de '${dia}': hora inválida '${hora}'`);
+      }
+      if (bloque[0] >= bloque[1]) error(`${etiqueta} de '${dia}': el bloque ${bloque[0]}-${bloque[1]} termina antes de empezar`);
+    }
+  }
+}
+
 function validarNegocio(n) {
   if (!n.nombre) error("falta 'nombre'");
   if (!n.zonaHoraria || !DateTime.local().setZone(n.zonaHoraria).isValid) {
@@ -33,27 +48,25 @@ function validarNegocio(n) {
   }
 
   const idsProfesional = new Set();
-  for (const p of n.profesionales) {
+  for (const p of n.profesionales ?? []) {
     if (!p.id || !p.nombre) error("cada profesional necesita 'id' y 'nombre'");
     if (idsProfesional.has(p.id)) error(`profesional con id duplicado: '${p.id}'`);
     idsProfesional.add(p.id);
     for (const sid of p.servicios ?? []) {
       if (!idsServicio.has(sid)) error(`profesional '${p.id}' ofrece un servicio inexistente: '${sid}'`);
     }
+    // Un profesional puede traer su propio horario (días/horas distintos al
+    // general del negocio, por ejemplo un especialista que solo atiende dos
+    // días a la semana). Si no lo trae, usa el horario general.
+    if (p.horario !== undefined) validarHorario(p.horario, `horario de '${p.id}'`);
   }
 
-  for (const [dia, bloques] of Object.entries(n.horario ?? {})) {
-    if (!DIAS.includes(dia)) error(`día desconocido en 'horario': '${dia}' (usa ${DIAS.join(", ")})`);
-    for (const bloque of bloques) {
-      if (!Array.isArray(bloque) || bloque.length !== 2) {
-        error(`horario de '${dia}': cada bloque debe ser ["HH:MM", "HH:MM"]`);
-      }
-      for (const hora of bloque) {
-        if (!/^\d{2}:\d{2}$/.test(hora)) error(`horario de '${dia}': hora inválida '${hora}'`);
-      }
-      if (bloque[0] >= bloque[1]) error(`horario de '${dia}': el bloque ${bloque[0]}-${bloque[1]} termina antes de empezar`);
-    }
+  for (const s of n.serviciosExternos ?? []) {
+    if (!s.nombre) error("cada servicio externo necesita 'nombre'");
+    if (!s.telefono) error(`servicio externo '${s.nombre}' necesita 'telefono' (no se puede agendar por el bot sin un teléfono)`);
   }
+
+  validarHorario(n.horario, "'horario'");
 
   for (const f of n.feriados ?? []) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) error(`feriado inválido '${f}' (formato YYYY-MM-DD)`);
@@ -85,6 +98,8 @@ function cargarNegocio() {
     feriados: [],
     faq: [],
     horario: {},
+    serviciosExternos: [],
+    limitesAdicionales: [],
     ...datos,
   };
 }
